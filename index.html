@@ -100,7 +100,11 @@ footer span{margin-left:auto}
   function play() {
     cancelAnimationFrame(raf);
     if (still.matches) { rise = 1; y.fill(0); v.fill(0); draw(0); }
-    else raf = requestAnimationFrame(frame);
+    else {
+      // Opened in a background tab: skip the rise so the page is complete when seen.
+      if (document.hidden) { start = -1e4; rise = 1; draw(0); }
+      raf = requestAnimationFrame(frame);
+    }
   }
   main.addEventListener('pointermove', function (e) {
     var py = e.clientY - main.getBoundingClientRect().top;
