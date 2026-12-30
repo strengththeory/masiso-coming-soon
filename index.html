@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>masiso | Coming soon</title>
+<meta name="description" content="It’s green. You’ll need water.">
+<link rel="canonical" href="https://drinkmasiso.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="masiso">
+<meta property="og:url" content="https://drinkmasiso.com/">
+<meta property="og:title" content="masiso | Coming soon">
+<meta property="og:description" content="It’s green. You’ll need water.">
+<meta property="og:image" content="https://drinkmasiso.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Coming soon, half under a matcha green waterline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2C2C2C">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--charcoal:#2C2C2C;--offwhite:#F5F2ED;--matcha:#84A42D;--pad:clamp(1.5rem,5vw,4.5rem)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--matcha)}
+body{font-family:"Hanken Grotesk",system-ui,sans-serif;color:var(--offwhite);-webkit-font-smoothing:antialiased}
+main{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;padding:clamp(1.75rem,4vw,3rem) var(--pad) max(1.75rem,env(safe-area-inset-bottom));background:var(--charcoal);overflow:hidden}
+.mark{display:block;width:clamp(7.5rem,11vw,9.5rem);height:auto}
+.tease{margin:auto 0;padding:3rem 0;max-width:36rem}
+.tease p:first-child{font-size:clamp(1.65rem,1.1rem + 2vw,2.7rem);font-weight:500;line-height:1.2;letter-spacing:-.012em;text-wrap:balance}
+.tease p+p{margin-top:1rem;font-size:clamp(1.05rem,1.35vw,1.2rem);line-height:1.55;color:#CFC9BF;max-width:28em;text-wrap:pretty}
+.big{font-size:clamp(4.6rem,16.6vw,17.5rem);font-weight:700;line-height:.86;letter-spacing:-.045em;margin-left:-.05em}
+footer{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;align-items:center;margin-top:clamp(3rem,11vh,7rem);color:var(--charcoal);font-size:1rem;font-weight:500}
+footer a{color:inherit;padding:.6rem 0;text-underline-offset:.25em;text-decoration-thickness:1px}
+footer a:hover{text-decoration-thickness:2px}
+footer a:focus-visible{outline:2px solid var(--charcoal);outline-offset:4px}
+footer span{margin-left:auto}
+.liquid{position:absolute;inset:0;background:var(--matcha);color:var(--charcoal);pointer-events:none;clip-path:inset(100% 0 0 0)}
+.liquid .big{position:absolute}
+@media(max-width:34rem){.big{font-size:26vw}footer span{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <img class="mark" src="wordmark.svg" alt="masiso" width="152" height="37">
+  <div class="tease">
+    <p>It’s green. You’ll need water.</p>
+    <p>We’re making it for the 6:10 a.m. flight, when the only place open near your gate sells muffins.</p>
+  </div>
+  <h1 class="big" id="big">Coming soon</h1>
+  <div class="liquid" id="liquid" aria-hidden="true"><div class="big" id="twin">Coming soon</div></div>
+  <footer>
+    <a href="https://www.instagram.com/drinkmasiso/">@drinkmasiso on Instagram</a>
+    <a href="mailto:hello@drinkmasiso.com">hello@drinkmasiso.com</a>
+    <span>© Strength Theory, LLC</span>
+  </footer>
+</main>
+<noscript><style>.liquid{display:none}footer{color:var(--offwhite)}html{background:var(--charcoal)}</style></noscript>
+<script>
+// The waterline: a row of springs. The dark copy of the headline shows only below it.
+(function () {
+  var main = document.querySelector('main'), big = document.getElementById('big'),
+      liquid = document.getElementById('liquid'), twin = document.getElementById('twin');
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var N = 60, y = new Float32Array(N + 1), v = new Float32Array(N + 1);
+  var W, H, level, rise = still.matches ? 1 : 0, start = 0, raf = 0, last = null;
+
+  function measure() {
+    W = main.clientWidth; H = main.clientHeight;
+    var m = main.getBoundingClientRect(), b = big.getBoundingClientRect();
+    twin.style.left = (b.left - m.left - parseFloat(getComputedStyle(twin).marginLeft)) + 'px';
+    twin.style.top = (b.top - m.top) + 'px';
+    twin.style.width = b.width + 'px';
+    var lines = Math.max(1, Math.round(b.height / (parseFloat(getComputedStyle(big).fontSize) * .86)));
+    level = b.top - m.top + b.height * (1 - .43 / lines);
+    draw(0);
+  }
+  function draw(t) {
+    var base = H + 30 + (level - H - 30) * rise, p = 'M0 ' + H, a = still.matches ? 0 : 1;
+    for (var i = 0; i <= N; i++) {
+      var x = i / N * W;
+      p += 'L' + x.toFixed(1) + ' ' + (base + y[i] + a * (Math.sin(x / 210 + t / 1500) * 5 + Math.sin(x / 95 - t / 1100) * 2)).toFixed(1);
+    }
+    liquid.style.clipPath = 'path("' + p + 'L' + W + ' ' + H + 'Z")';
+  }
+  function frame(t) {
+    start = start || t;
+    var k = Math.min(1, (t - start) / 2200);
+    rise = 1 - Math.pow(1 - k, 4);
+    for (var i = 0; i <= N; i++) {
+      var l = y[i ? i - 1 : 0], r = y[i < N ? i + 1 : N];
+      v[i] = (v[i] + (l + r - 2 * y[i]) * .22 - y[i] * .012) * .975;
+    }
+    for (i = 0; i <= N; i++) y[i] += v[i];
+    draw(t);
+    raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    if (still.matches) { rise = 1; y.fill(0); v.fill(0); draw(0); }
+    else raf = requestAnimationFrame(frame);
+  }
+  main.addEventListener('pointermove', function (e) {
+    var py = e.clientY - main.getBoundingClientRect().top;
+    if (last && !still.matches && Math.abs(py - level) < 90) {
+      var i = Math.round(e.clientX / W * N), f = Math.max(-7, Math.min(7, (py - last.y) * .3 + Math.abs(e.clientX - last.x) * .12));
+      for (var j = -2; j <= 2; j++) if (v[i + j] !== undefined) v[i + j] += f / (1 + Math.abs(j));
+    }
+    last = { x: e.clientX, y: py };
+  });
+  addEventListener('resize', measure);
+  still.addEventListener('change', play);
+  measure(); play();
+  if (document.fonts) document.fonts.ready.then(measure);
+})();
+</script>
+</body>
+</html>
